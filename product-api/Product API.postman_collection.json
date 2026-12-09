@@ -1,0 +1,499 @@
+{
+  "info": {
+    "name": "Product API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Catégories initiales",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/categories"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Les trois catégories du sujet sont présentes\", () => { pm.expect(pm.response.json().map(row => row.name)).to.include.members([\"Électronique\", \"Livres\", \"Vêtements\"]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Produits initiaux",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Les données du sujet sont présentes\", () => { pm.expect(pm.response.json().map(row => row.name)).to.include.members([\"Smartphone\", \"Roman\", \"T‑shirt\"]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Créer une catégorie",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/categories",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Accessoires\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"categoryId\", pm.response.json().id);",
+              "pm.test(\"Catégorie créée\", () => { pm.expect(pm.response.json().name).to.equal(\"Accessoires\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consulter la catégorie",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/categories/{{categoryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Nom enregistré\", () => { pm.expect(pm.response.json().name).to.equal(\"Accessoires\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modifier la catégorie",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/categories/{{categoryId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Accessoires audio\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Nom mis à jour\", () => { pm.expect(pm.response.json().name).to.equal(\"Accessoires audio\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Créer un produit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Casque audio\", \"price\": 59.99, \"category_id\": \"{{categoryId}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"productId\", pm.response.json().id);",
+              "pm.test(\"Produit lié à la catégorie\", () => { pm.expect(pm.response.json().category_id).to.equal(Number(pm.collectionVariables.get(\"categoryId\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consulter le produit",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Produit et prix enregistrés\", () => { const product = pm.response.json(); pm.expect(product.name).to.equal(\"Casque audio\"); pm.expect(Number(product.price)).to.equal(59.99); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modifier le produit",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/{{productId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Casque audio\", \"price\": 64.99, \"category_id\": \"{{categoryId}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Prix mis à jour\", () => { pm.expect(Number(pm.response.json().price)).to.equal(64.99); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recherche et filtres",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/search?name=Casque&minPrice=60&maxPrice=70&categoryId={{categoryId}}&sort=price&limit=1&offset=0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Le filtre retrouve le produit créé\", () => { const rows = pm.response.json(); pm.expect(rows).to.have.lengthOf(1); pm.expect(rows[0].id).to.equal(Number(pm.collectionVariables.get(\"productId\"))); pm.expect(Number(rows[0].price)).to.equal(64.99); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pagination et tri",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/search?sort=price&limit=1&offset=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Le deuxième produit par prix est le T-shirt\", () => { const rows = pm.response.json(); pm.expect(rows).to.have.lengthOf(1); pm.expect(rows[0].name).to.equal(\"T‑shirt\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Produit invalide",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"x\", \"price\": -1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"La validation signale les erreurs\", () => { pm.expect(pm.response.json().errors).to.have.lengthOf(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Suppression refusée pour une catégorie liée",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/categories/{{categoryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Le produit empêche la suppression\", () => { pm.expect(pm.response.json().error).to.equal(\"Cannot delete category with linked products\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supprimer le produit",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Corps vide\", () => { pm.expect(pm.response.text()).to.equal(\"\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Produit supprimé introuvable",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Erreur produit introuvable\", () => { pm.expect(pm.response.json().error).to.equal(\"Product not found\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supprimer la catégorie libérée",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/categories/{{categoryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transaction avec création de catégorie",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Clavier compact\", \"price\": 39.99, \"categoryName\": \"Informatique\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const created = pm.response.json();",
+              "pm.collectionVariables.set(\"transactionCategoryId\", created.category_id);",
+              "pm.collectionVariables.set(\"transactionProductId\", created.id);",
+              "pm.test(\"Le produit référence une catégorie\", () => { pm.expect(created.category_id).to.be.a(\"number\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transaction avec la catégorie existante",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Souris compacte\", \"price\": 24.99, \"categoryName\": \"Informatique\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"otherTransactionProductId\", pm.response.json().id);",
+              "pm.test(\"Le même identifiant est réutilisé\", () => { pm.expect(pm.response.json().category_id).to.equal(Number(pm.collectionVariables.get(\"transactionCategoryId\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vérifier la catégorie enregistrée",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/categories/{{transactionCategoryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"La catégorie de la transaction existe\", () => { pm.expect(pm.response.json().name).to.equal(\"Informatique\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supprimer le premier produit de démonstration",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{transactionProductId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supprimer le deuxième produit de démonstration",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{otherTransactionProductId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supprimer la catégorie de démonstration",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/categories/{{transactionCategoryId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
